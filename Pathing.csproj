@@ -157,6 +157,9 @@
     <Compile Include="Entity\StandardTrail.MiniMap.cs">
       <DependentUpon>StandardTrail.cs</DependentUpon>
     </Compile>
+    <Compile Include="Entity\StandardTrail.MiniMap.Glow.cs">
+      <DependentUpon>StandardTrail.cs</DependentUpon>
+    </Compile>
     <Compile Include="Entity\StandardTrail.World.cs">
       <DependentUpon>StandardTrail.cs</DependentUpon>
     </Compile>

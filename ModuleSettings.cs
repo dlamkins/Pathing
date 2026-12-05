@@ -134,6 +134,7 @@ namespace BhModule.Community.Pathing {
         public SettingEntry<bool>               MapFadeVerticallyDistantTrailSegments { get; private set; }
         public SettingEntry<float>              MapTrailWidth                         { get; private set; }
         public SettingEntry<bool>               MapShowTooltip                        { get; private set; }
+        public SettingEntry<int>                MapTrailAnimationSpeed                { get; private set; }
 
         private void InitMapSettings(SettingCollection settings) {
             this.MapSettings = settings.AddSubCollection(MAP_SETTINGS);
@@ -151,10 +152,12 @@ namespace BhModule.Community.Pathing {
             this.MapFadeVerticallyDistantTrailSegments = this.MapSettings.DefineSetting(nameof(this.MapFadeVerticallyDistantTrailSegments), true,                       () => "Fade Trail Segments Which Are High Above or Below", () => "");
             this.MapShowTooltip                        = this.MapSettings.DefineSetting(nameof(this.MapShowTooltip),                        true,                       () => "Show Tooltips on Map", () => "If enabled, tooltips will be shown on the map when the cursor is over a marker.");
             this.MapTrailWidth                         = this.MapSettings.DefineSetting(nameof(this.MapTrailWidth),                         2f,                         () => "Trail Width on Maps", () => "The thickness of trails shown on the map.");
+            this.MapTrailAnimationSpeed                = this.MapSettings.DefineSetting(nameof(this.MapTrailAnimationSpeed),                2,                        () => "Trail Animation Speed on Maps", () => "How fast highlights move along trails on the map to show their direction.  Set to 0 to disable.");
 
             this.MapDrawOpacity.SetRange(0f, 1f);
             this.MiniMapDrawOpacity.SetRange(0f, 1f);
             this.MapTrailWidth.SetRange(0.5f, 4.5f);
+            this.MapTrailAnimationSpeed.SetRange(0, 10);
         }
 
         #endregion
