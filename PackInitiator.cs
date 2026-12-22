@@ -14,6 +14,7 @@ using Blish_HUD.Controls;
 using Blish_HUD.Settings;
 using Microsoft.Xna.Framework;
 using TmfLib;
+using TmfLib.Content;
 using TmfLib.Diagnostics;
 
 namespace BhModule.Community.Pathing {
@@ -291,11 +292,16 @@ namespace BhModule.Community.Pathing {
             }
         }
 
+        private static void RefreshFileList(Pack pack) {
+            (pack.Source as DirectoryPackSource)?.Refresh();
+        }
+
         private void ReloadPack(PackWrapper pack) {
             if (this.IsLoading) return;
 
             Task.Run(() => {
                 if (_packSet.Packs.Contains(pack.Pack)) {
+                    RefreshFileList(pack.Pack);
                     _packSet.Reload(pack.Pack);
                 } else {
                     IndexPacks(new[] { pack });
@@ -364,6 +370,7 @@ namespace BhModule.Community.Pathing {
 
             if (reloadCategories) {
                 foreach (var pack in _packSet.Packs) {
+                    RefreshFileList(pack);
                     pack.LoadIndex();
                 }
 
