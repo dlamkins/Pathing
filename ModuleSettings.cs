@@ -225,7 +225,7 @@ namespace BhModule.Community.Pathing {
 
         private void ReloadMarkerPacks(object sender, EventArgs e) {
             if (_module.PackInitiator != null) { 
-                _module.PackInitiator.ReloadPacks();
+                _module.PackInitiator.ReloadPacks(true);
             }
         }
 

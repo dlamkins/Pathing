@@ -57,12 +57,12 @@ namespace BhModule.Community.Pathing {
             _packState = new SharedPackState(_module);
         }
 
-        public void ReloadPacks() {
+        public void ReloadPacks(bool reloadCategories = false) {
             if (_packState.CurrentMapId < 0 || this.IsLoading) return;
 
             _lastMap = -1;
 
-            LoadMapFromEachPackInBackground(_packState.CurrentMapId);
+            LoadMapFromEachPackInBackground(_packState.CurrentMapId, reloadCategories);
         }
 
         private IEnumerable<ContextMenuStripItem> GetPackLoadSettings(PackWrapper pack) {
@@ -140,7 +140,7 @@ namespace BhModule.Community.Pathing {
             yield return new ContextMenuStripDivider();
 
             // Reload Markers
-            yield return new SimpleContextMenuStripItem("Reload Marker Packs", ReloadAllPacks) {
+            yield return new SimpleContextMenuStripItem("Reload Marker Packs", () => ReloadPacks(true)) {
                 Enabled = !this.IsLoading && _packState.CurrentMapId > 0,
                 BasicTooltipText = _module.Settings.KeyBindReloadMarkerPacks.Value.PrimaryKey != Microsoft.Xna.Framework.Input.Keys.None ? $"Keybind: {_module.Settings.KeyBindReloadMarkerPacks.Value.GetBindingDisplayText()}" : null
             };
@@ -313,22 +313,6 @@ namespace BhModule.Community.Pathing {
             ReloadPacks();
         }
 
-        /// <summary>
-        /// Re-reads every pack from disk.
-        /// </summary>
-        private void ReloadAllPacks() {
-            if (this.IsLoading) return;
-
-            Task.Run(() => {
-                foreach (var pack in _packSet.Packs) {
-                    pack.LoadIndex();
-                }
-
-                _packSet.Refresh();
-                ReloadPacks();
-            });
-        }
-
         private async Task UnloadStateAndCollection() {
             await _packState.Unload();
         }
@@ -354,7 +338,7 @@ namespace BhModule.Community.Pathing {
             GameService.Gw2Mumble.CurrentMap.MapChanged += OnMapChanged;
         }
 
-        private void LoadMapFromEachPackInBackground(int mapId) {
+        private void LoadMapFromEachPackInBackground(int mapId, bool reloadCategories = false) {
             lock (this) {
                 if (mapId == _lastMap) {
                     return;
@@ -362,10 +346,10 @@ namespace BhModule.Community.Pathing {
                 _lastMap = mapId;
             }
 
-            Task.Run(() => LoadMapFromEachPack(mapId));
+            Task.Run(() => LoadMapFromEachPack(mapId, reloadCategories));
         }
 
-        private async Task LoadMapFromEachPack(int mapId) {
+        private async Task LoadMapFromEachPack(int mapId, bool reloadCategories) {
             this.IsLoading = true;
             this.LoadMapFromEachPackStarted?.Invoke(this, EventArgs.Empty);
 
@@ -377,6 +361,14 @@ namespace BhModule.Community.Pathing {
             _loadingIndicator.Report("Loading marker packs...");
 
             await _packState.UnloadEntities();
+
+            if (reloadCategories) {
+                foreach (var pack in _packSet.Packs) {
+                    pack.LoadIndex();
+                }
+
+                _packSet.Refresh();
+            }
 
             var packs = _packs.ToArray();
 

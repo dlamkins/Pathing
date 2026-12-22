@@ -107,7 +107,7 @@ namespace BhModule.Community.Pathing.Scripting.Console {
 
         private void btnReloadPacks_Click(object sender, EventArgs e) {
             btnReloadPacks.Enabled = false;
-            _module.PackInitiator.ReloadPacks();
+            _module.PackInitiator.ReloadPacks(true);
         }
 
         private void tsClearWatchList_Click(object sender, EventArgs e) {
