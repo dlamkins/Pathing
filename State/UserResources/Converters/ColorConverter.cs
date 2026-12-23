@@ -13,13 +13,13 @@ namespace BhModule.Community.Pathing.State.UserResources.Population.Converters {
             return type == typeof(Color);
         }
 
-        public object? ReadYaml(IParser parser, Type type) {
+        public object? ReadYaml(IParser parser, Type type, ObjectDeserializer rootDeserializer) {
             string rawIn = parser.Consume<Scalar>().Value;
 
             return new PackAttribute(default, rawIn).GetValueAsColor();
         }
 
-        public void WriteYaml(IEmitter emitter, object? value, Type type) {
+        public void WriteYaml(IEmitter emitter, object? value, Type type, ObjectSerializer serializer) {
             string rawOut = ((Color)(value ?? Color.White)).PackedValue.ToString("X");
 
             emitter.Emit(new Scalar(AnchorName.Empty, TagName.Empty, rawOut));
