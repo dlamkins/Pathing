@@ -58,12 +58,16 @@ namespace BhModule.Community.Pathing {
             _packState = new SharedPackState(_module);
         }
 
-        public void ReloadPacks(bool reloadCategories = false) {
+        public void ReloadPacks(bool reloadFromDisk = false) {
+            ReloadPacks(reloadFromDisk, null);
+        }
+
+        private void ReloadPacks(bool reloadFromDisk, Pack reloadTexturesFor) {
             if (_packState.CurrentMapId < 0 || this.IsLoading) return;
 
             _lastMap = -1;
 
-            LoadMapFromEachPackInBackground(_packState.CurrentMapId, reloadCategories);
+            LoadMapFromEachPackInBackground(_packState.CurrentMapId, reloadFromDisk, reloadTexturesFor);
         }
 
         private IEnumerable<ContextMenuStripItem> GetPackLoadSettings(PackWrapper pack) {
@@ -292,6 +296,11 @@ namespace BhModule.Community.Pathing {
             }
         }
 
+        private static void ReleaseTextures(Pack pack) {
+            // The cache is emptied right away.  We don't need to wait for the old textures to be disposed.
+            _ = TextureResourceManager.ReleaseAsync(PackResourceManager.For(pack));
+        }
+
         private static void RefreshFileList(Pack pack) {
             (pack.Source as DirectoryPackSource)?.Refresh();
         }
@@ -307,7 +316,7 @@ namespace BhModule.Community.Pathing {
                     IndexPacks(new[] { pack });
                 }
 
-                ReloadPacks();
+                ReloadPacks(false, pack.Pack);
             });
         }
 
@@ -344,7 +353,7 @@ namespace BhModule.Community.Pathing {
             GameService.Gw2Mumble.CurrentMap.MapChanged += OnMapChanged;
         }
 
-        private void LoadMapFromEachPackInBackground(int mapId, bool reloadCategories = false) {
+        private void LoadMapFromEachPackInBackground(int mapId, bool reloadFromDisk = false, Pack reloadTexturesFor = null) {
             lock (this) {
                 if (mapId == _lastMap) {
                     return;
@@ -352,10 +361,10 @@ namespace BhModule.Community.Pathing {
                 _lastMap = mapId;
             }
 
-            Task.Run(() => LoadMapFromEachPack(mapId, reloadCategories));
+            Task.Run(() => LoadMapFromEachPack(mapId, reloadFromDisk, reloadTexturesFor));
         }
 
-        private async Task LoadMapFromEachPack(int mapId, bool reloadCategories) {
+        private async Task LoadMapFromEachPack(int mapId, bool reloadFromDisk, Pack reloadTexturesFor) {
             this.IsLoading = true;
             this.LoadMapFromEachPackStarted?.Invoke(this, EventArgs.Empty);
 
@@ -368,8 +377,13 @@ namespace BhModule.Community.Pathing {
 
             await _packState.UnloadEntities();
 
-            if (reloadCategories) {
+            if (reloadTexturesFor != null) {
+                ReleaseTextures(reloadTexturesFor);
+            }
+
+            if (reloadFromDisk) {
                 foreach (var pack in _packSet.Packs) {
+                    ReleaseTextures(pack);
                     RefreshFileList(pack);
                     pack.LoadIndex();
                 }
